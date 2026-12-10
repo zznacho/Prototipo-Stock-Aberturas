@@ -22,7 +22,9 @@ export async function hashearPin(pin: string): Promise<string> {
     throw new Error('El PIN o contraseña debe tener al menos 4 caracteres.');
   }
 
-  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const salt = new Uint8Array(new ArrayBuffer(16));
+  crypto.getRandomValues(salt);
+
   const encoder = new TextEncoder();
 
   const keyMaterial = await crypto.subtle.importKey(
@@ -36,7 +38,7 @@ export async function hashearPin(pin: string): Promise<string> {
   const derivedBits = await crypto.subtle.deriveBits(
     {
       name: 'PBKDF2',
-      salt,
+      salt: salt as unknown as BufferSource,
       iterations: 100_000,
       hash: 'SHA-256',
     },
@@ -66,7 +68,7 @@ export async function verificarPin(pin: string, almacenado: string): Promise<boo
   const derivedBits = await crypto.subtle.deriveBits(
     {
       name: 'PBKDF2',
-      salt,
+      salt: salt as unknown as BufferSource,
       iterations: 100_000,
       hash: 'SHA-256',
     },

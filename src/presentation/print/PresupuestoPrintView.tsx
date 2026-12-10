@@ -17,8 +17,8 @@ export function PresupuestoPrintView({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/70 overflow-y-auto p-4 flex justify-center items-start">
-      <div className="bg-white text-slate-900 w-full max-w-4xl rounded-xl shadow-2xl border border-slate-200 overflow-hidden my-4">
+    <div className="fixed inset-0 z-50 bg-slate-900/70 overflow-y-auto p-4 flex justify-center items-start print-container">
+      <div className="bg-white text-slate-900 w-full max-w-4xl rounded-xl shadow-2xl border border-slate-200 overflow-hidden my-4 print-sheet">
         {/* Barra superior oculta al imprimir */}
         <div className="flex items-center justify-between px-6 py-3 bg-slate-100 border-b border-slate-200 no-print">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-600">

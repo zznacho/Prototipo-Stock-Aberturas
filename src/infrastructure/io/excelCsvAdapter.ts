@@ -127,42 +127,49 @@ export async function leerArchivoCatalogo(
     libro.Sheets[primeraHoja]
   );
 
-  return rawRows
-    .map((row) => {
-      const codigoPropio = String(row.codigoPropio ?? row.codigo ?? '').trim().toUpperCase();
-      const nombre = String(row.nombre ?? '').trim();
-      if (!codigoPropio || !nombre) return null;
+  const normalizados: (FilaImportacionCatalogo | null)[] = rawRows.map((row) => {
+    const codigoPropio = String(row.codigoPropio ?? row.codigo ?? '').trim().toUpperCase();
+    const nombre = String(row.nombre ?? '').trim();
+    if (!codigoPropio || !nombre) return null;
 
-      const materialRaw = String(row.material ?? 'aluminio').trim().toLowerCase();
-      const material: MaterialProducto =
-        materialRaw === 'chapa' || materialRaw === 'insumo' ? materialRaw : 'aluminio';
+    const materialRaw = String(row.material ?? 'aluminio').trim().toLowerCase();
+    const material: MaterialProducto =
+      materialRaw === 'chapa' || materialRaw === 'insumo' ? materialRaw : 'aluminio';
 
-      const tipoRaw = String(row.tipoVenta ?? row.unidad ?? 'unidad').trim().toLowerCase();
-      const tipoVenta: TipoVenta =
-        tipoRaw === 'm2' || tipoRaw === 'metro_lineal' ? tipoRaw : 'unidad';
+    const tipoRaw = String(row.tipoVenta ?? row.unidad ?? 'unidad').trim().toLowerCase();
+    const tipoVenta: TipoVenta =
+      tipoRaw === 'm2' || tipoRaw === 'metro_lineal' ? tipoRaw : 'unidad';
 
-      const esAMedida =
-        row.esAMedida === true ||
-        String(row.esAMedida ?? '').toLowerCase() === 'true' ||
-        String(row.esAMedida ?? '') === '1';
+    const esAMedida =
+      row.esAMedida === true ||
+      String(row.esAMedida ?? '').toLowerCase() === 'true' ||
+      String(row.esAMedida ?? '') === '1';
 
-      const costoBase = Number(row.costoBase ?? 0);
-      const precioBase = Number(row.precioBase ?? 0);
-      const stockActual = Number(row.stockActual ?? 0);
-      const stockMinimo = Number(row.stockMinimo ?? 0);
+    const costoBase = Number(row.costoBase ?? 0);
+    const precioBase = Number(row.precioBase ?? 0);
+    const stockActual = Number(row.stockActual ?? 0);
+    const stockMinimo = Number(row.stockMinimo ?? 0);
 
-      return {
-        codigoPropio,
-        nombre,
-        material,
-        tipoVenta,
-        esAMedida,
-        atributosBase: row.atributosBase ? String(row.atributosBase).trim() : undefined,
-        costoBase: Number.isFinite(costoBase) && costoBase >= 0 ? costoBase : 0,
-        precioBase: Number.isFinite(precioBase) && precioBase >= 0 ? precioBase : 0,
-        stockActual: Number.isFinite(stockActual) ? stockActual : 0,
-        stockMinimo: Number.isFinite(stockMinimo) && stockMinimo >= 0 ? stockMinimo : 0,
-      };
-    })
-    .filter((item): item is FilaImportacionCatalogo => item !== null);
+    const fila: FilaImportacionCatalogo = {
+      codigoPropio,
+      nombre,
+      material,
+      tipoVenta,
+      esAMedida,
+      costoBase: Number.isFinite(costoBase) && costoBase >= 0 ? costoBase : 0,
+      precioBase: Number.isFinite(precioBase) && precioBase >= 0 ? precioBase : 0,
+      stockActual: Number.isFinite(stockActual) ? stockActual : 0,
+      stockMinimo: Number.isFinite(stockMinimo) && stockMinimo >= 0 ? stockMinimo : 0,
+    };
+
+    if (row.atributosBase) {
+      fila.atributosBase = String(row.atributosBase).trim();
+    }
+
+    return fila;
+  });
+
+  return normalizados.filter(
+    (item): item is FilaImportacionCatalogo => item !== null
+  );
 }
